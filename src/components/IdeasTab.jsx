@@ -12,7 +12,14 @@ import {
 const CATEGORIES = ['칼럼', '강의안', '연구 에세이', '연구 노트'];
 const STATUSES = ['아이디어', '초고 작성 중', '검토 완료'];
 
-export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) {
+export default function IdeasTab({
+  ideas,
+  loading,
+  isAdmin,
+  onAdd,
+  onUpdate,
+  onDelete,
+}) {
   const [selectedId, setSelectedId] = useState(ideas[0]?.id || null);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
@@ -47,31 +54,29 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
     setIsCreating(false);
     setIsEditing(true);
     setDraft({
-      title: selectedIdea.title,
-      category: selectedIdea.category,
-      status: selectedIdea.status,
-      content: selectedIdea.content,
+      title: selectedIdea.title || '',
+      category: selectedIdea.category || '칼럼',
+      status: selectedIdea.status || '아이디어',
+      content: selectedIdea.content || '',
     });
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
     if (!draft.title.trim()) return;
 
     const today = new Date().toISOString().slice(0, 10);
     if (isCreating) {
-      const newIdea = {
-        id: `idea-${Date.now()}`,
+      const createdId = await onAdd({
         title: draft.title.trim(),
         category: draft.category,
         status: draft.status,
         content: draft.content,
         updatedAt: today,
-      };
-      onAdd(newIdea);
-      setSelectedId(newIdea.id);
+      });
+      if (createdId) setSelectedId(createdId);
     } else if (selectedIdea) {
-      onUpdate({
+      await onUpdate({
         ...selectedIdea,
         title: draft.title.trim(),
         category: draft.category,
@@ -84,8 +89,8 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
     setIsCreating(false);
   };
 
-  const handleDelete = (id) => {
-    onDelete(id);
+  const handleDelete = async (id) => {
+    await onDelete(id);
     setIsEditing(false);
     setIsCreating(false);
     if (selectedId === id) {
@@ -136,7 +141,11 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left List */}
         <div className="lg:col-span-5 space-y-3">
-          {ideas.length === 0 ? (
+          {loading ? (
+            <div className="bg-white border border-slate-200 rounded-2xl p-8 text-center text-sm text-slate-500">
+              아이디어 목록을 불러오는 중입니다...
+            </div>
+          ) : ideas.length === 0 ? (
             <div className="bg-white border border-dashed border-[#C59B27]/50 rounded-2xl p-8 text-center text-sm text-slate-500">
               작성된 아이디어가 없습니다.
             </div>

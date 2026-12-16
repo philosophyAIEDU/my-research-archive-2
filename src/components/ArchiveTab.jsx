@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Database,
   ExternalLink,
   Pencil,
   Plus,
@@ -9,29 +10,38 @@ import {
 } from 'lucide-react';
 import ArchiveModal from './ArchiveModal';
 
-export default function ArchiveTab({ archives, isAdmin, onAdd, onUpdate, onDelete }) {
+export default function ArchiveTab({
+  archives,
+  loading,
+  isAdmin,
+  onAdd,
+  onUpdate,
+  onDelete,
+  onSeedSamples,
+}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTag, setSelectedTag] = useState('전체');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [seeding, setSeeding] = useState(false);
 
   const allTags = useMemo(() => {
     const tagSet = new Set();
-    archives.forEach((item) => item.tags.forEach((t) => tagSet.add(t)));
+    archives.forEach((item) => (item.tags || []).forEach((t) => tagSet.add(t)));
     return ['전체', ...Array.from(tagSet)];
   }, [archives]);
 
   const filteredArchives = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return archives.filter((item) => {
-      const matchesTag =
-        selectedTag === '전체' || item.tags.includes(selectedTag);
+      const tags = item.tags || [];
+      const matchesTag = selectedTag === '전체' || tags.includes(selectedTag);
       const matchesQuery =
         !q ||
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.meta.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q));
+        (item.title || '').toLowerCase().includes(q) ||
+        (item.summary || '').toLowerCase().includes(q) ||
+        (item.meta || '').toLowerCase().includes(q) ||
+        tags.some((t) => t.toLowerCase().includes(q));
       return matchesTag && matchesQuery;
     });
   }, [archives, searchQuery, selectedTag]);
@@ -46,14 +56,23 @@ export default function ArchiveTab({ archives, isAdmin, onAdd, onUpdate, onDelet
     setModalOpen(true);
   };
 
-  const handleSave = (savedItem) => {
+  const handleSave = async (savedItem) => {
     if (editingItem) {
-      onUpdate(savedItem);
+      await onUpdate(savedItem);
     } else {
-      onAdd(savedItem);
+      await onAdd(savedItem);
     }
     setModalOpen(false);
     setEditingItem(null);
+  };
+
+  const handleSeed = async () => {
+    setSeeding(true);
+    try {
+      await onSeedSamples();
+    } finally {
+      setSeeding(false);
+    }
   };
 
   return (
@@ -118,7 +137,32 @@ export default function ArchiveTab({ archives, isAdmin, onAdd, onUpdate, onDelet
       </div>
 
       {/* Archive Cards */}
-      {filteredArchives.length === 0 ? (
+      {loading ? (
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center text-sm text-slate-500">
+          데이터베이스에서 연구 자료를 불러오는 중입니다...
+        </div>
+      ) : archives.length === 0 ? (
+        <div className="bg-white border border-dashed border-[#C59B27]/60 rounded-2xl p-12 text-center space-y-4">
+          <p className="text-slate-600 text-sm">
+            아직 등록된 연구 자료가 없습니다.
+          </p>
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={handleSeed}
+              disabled={seeding}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F1E36] text-[#F4E7BC] border border-[#C59B27] text-sm font-semibold hover:bg-[#192F52] transition-colors shadow-sm cursor-pointer disabled:opacity-50"
+            >
+              <Database className="w-4 h-4 text-[#E5C76B]" />
+              <span>
+                {seeding
+                  ? '샘플 데이터 저장 중...'
+                  : '샘플 연구 데이터 3개 한 번에 채우기'}
+              </span>
+            </button>
+          )}
+        </div>
+      ) : filteredArchives.length === 0 ? (
         <div className="bg-white border border-dashed border-[#C59B27]/50 rounded-2xl p-12 text-center">
           <p className="text-slate-500 text-sm">
             검색 조건에 해당하는 연구 자료가 없습니다.
@@ -170,7 +214,7 @@ export default function ArchiveTab({ archives, isAdmin, onAdd, onUpdate, onDelet
 
               <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  {item.tags.map((tag) => (
+                  {(item.tags || []).map((tag) => (
                     <button
                       key={tag}
                       type="button"
