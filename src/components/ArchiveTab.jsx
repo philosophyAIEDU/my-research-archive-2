@@ -1,0 +1,212 @@
+import { useMemo, useState } from 'react';
+import {
+  ExternalLink,
+  Pencil,
+  Plus,
+  Search,
+  Tag,
+  Trash2,
+} from 'lucide-react';
+import ArchiveModal from './ArchiveModal';
+
+export default function ArchiveTab({ archives, isAdmin, onAdd, onUpdate, onDelete }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedTag, setSelectedTag] = useState('전체');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+
+  const allTags = useMemo(() => {
+    const tagSet = new Set();
+    archives.forEach((item) => item.tags.forEach((t) => tagSet.add(t)));
+    return ['전체', ...Array.from(tagSet)];
+  }, [archives]);
+
+  const filteredArchives = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return archives.filter((item) => {
+      const matchesTag =
+        selectedTag === '전체' || item.tags.includes(selectedTag);
+      const matchesQuery =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.summary.toLowerCase().includes(q) ||
+        item.meta.toLowerCase().includes(q) ||
+        item.tags.some((t) => t.toLowerCase().includes(q));
+      return matchesTag && matchesQuery;
+    });
+  }, [archives, searchQuery, selectedTag]);
+
+  const handleOpenCreate = () => {
+    setEditingItem(null);
+    setModalOpen(true);
+  };
+
+  const handleOpenEdit = (item) => {
+    setEditingItem(item);
+    setModalOpen(true);
+  };
+
+  const handleSave = (savedItem) => {
+    if (editingItem) {
+      onUpdate(savedItem);
+    } else {
+      onAdd(savedItem);
+    }
+    setModalOpen(false);
+    setEditingItem(null);
+  };
+
+  return (
+    <section className="space-y-6">
+      {/* Intro & Action Bar */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h2 className="font-serif-editorial text-xl font-bold text-stone-900">
+            선행 연구 &amp; 강의 자료 아카이브
+          </h2>
+          <p className="text-sm text-stone-500 mt-1">
+            관심 분야의 핵심 논문, 서적 요약 및 강의 리딩 자료를 키워드별로 정리합니다.
+          </p>
+        </div>
+
+        {isAdmin && (
+          <button
+            type="button"
+            onClick={handleOpenCreate}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E3A5F] text-white text-sm font-medium hover:bg-[#162C49] transition-colors shadow-sm cursor-pointer self-start md:self-auto"
+          >
+            <Plus className="w-4 h-4" />
+            <span>새 연구 자료 추가</span>
+          </button>
+        )}
+      </div>
+
+      {/* Search & Tag Filter */}
+      <div className="bg-white border border-stone-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-2xs">
+        <div className="relative">
+          <Search className="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="논문 제목, 요약 내용, 학술지 또는 키워드로 검색..."
+            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm text-stone-800 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#1E3A5F]/15 focus:border-[#1E3A5F]"
+          />
+        </div>
+
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="inline-flex items-center gap-1 text-xs font-medium text-stone-400 mr-1">
+            <Tag className="w-3.5 h-3.5" />
+            태그:
+          </span>
+          {allTags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              onClick={() => setSelectedTag(tag)}
+              className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                selectedTag === tag
+                  ? 'bg-[#1E3A5F] text-white'
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+              }`}
+            >
+              {tag === '전체' ? '전체' : `#${tag}`}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Archive Cards */}
+      {filteredArchives.length === 0 ? (
+        <div className="bg-white border border-dashed border-stone-300 rounded-2xl p-12 text-center">
+          <p className="text-stone-500 text-sm">
+            검색 조건에 해당하는 연구 자료가 없습니다.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filteredArchives.map((item) => (
+            <article
+              key={item.id}
+              className="bg-white border border-stone-200 rounded-2xl p-6 flex flex-col justify-between hover:border-stone-300 hover:shadow-sm transition-all"
+            >
+              <div>
+                <div className="flex items-start justify-between gap-3">
+                  <span className="text-xs font-semibold text-[#1E3A5F] bg-[#1E3A5F]/8 px-2.5 py-1 rounded-md">
+                    {item.meta}
+                  </span>
+
+                  {isAdmin && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => handleOpenEdit(item)}
+                        title="수정"
+                        className="p-1.5 rounded-lg text-stone-400 hover:text-[#1E3A5F] hover:bg-stone-100 cursor-pointer"
+                      >
+                        <Pencil className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(item.id)}
+                        title="삭제"
+                        className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <h3 className="font-serif-editorial text-lg font-bold text-stone-900 mt-3 leading-snug">
+                  {item.title}
+                </h3>
+
+                <p className="text-sm text-stone-600 mt-2.5 leading-relaxed">
+                  {item.summary}
+                </p>
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {item.tags.map((tag) => (
+                    <button
+                      key={tag}
+                      type="button"
+                      onClick={() => setSelectedTag(tag)}
+                      className="text-xs text-stone-500 bg-stone-100 hover:bg-stone-200 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer"
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+
+                {item.url && (
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E3A5F] hover:underline"
+                  >
+                    <span>자료 링크</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <ArchiveModal
+        isOpen={modalOpen}
+        initialItem={editingItem}
+        onClose={() => {
+          setModalOpen(false);
+          setEditingItem(null);
+        }}
+        onSave={handleSave}
+      />
+    </section>
+  );
+}
