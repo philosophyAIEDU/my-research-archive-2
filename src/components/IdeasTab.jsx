@@ -99,10 +99,11 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <h2 className="font-serif-editorial text-xl font-bold text-stone-900">
+          <h2 className="font-serif-editorial text-xl font-bold text-[#0F1E36] flex items-center gap-2.5">
+            <span className="inline-block w-1.5 h-6 rounded-full bg-[#C59B27]" />
             콘텐츠 아이디어 &amp; 초고 작업실
           </h2>
-          <p className="text-sm text-stone-500 mt-1">
+          <p className="text-sm text-slate-600 mt-1 pl-4">
             강의안, 학술 칼럼, 연구 에세이의 단상을 기록하고 초고로 발전시키는 공간입니다.
           </p>
         </div>
@@ -112,9 +113,9 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
             type="button"
             disabled
             title="4교시에서 AI API 연동 후 활성화됩니다"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-100 text-stone-400 border border-stone-200 text-sm font-medium cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FBF6E8] text-[#8C6D1F]/70 border border-[#E5C76B]/60 text-sm font-medium cursor-not-allowed"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-4 h-4 text-[#C59B27]" />
             <span>✨ AI 초고 생성 (4교시 오픈 예정)</span>
           </button>
 
@@ -122,9 +123,9 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
             <button
               type="button"
               onClick={startCreate}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E3A5F] text-white text-sm font-medium hover:bg-[#162C49] transition-colors shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F1E36] text-[#F4E7BC] border border-[#C59B27] text-sm font-semibold hover:bg-[#192F52] transition-colors shadow-sm cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4 text-[#E5C76B]" />
               <span>새 아이디어 작성</span>
             </button>
           )}
@@ -136,7 +137,7 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
         {/* Left List */}
         <div className="lg:col-span-5 space-y-3">
           {ideas.length === 0 ? (
-            <div className="bg-white border border-dashed border-stone-300 rounded-2xl p-8 text-center text-sm text-stone-500">
+            <div className="bg-white border border-dashed border-[#C59B27]/50 rounded-2xl p-8 text-center text-sm text-slate-500">
               작성된 아이디어가 없습니다.
             </div>
           ) : (
@@ -153,20 +154,36 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                   }}
                   className={`w-full text-left p-5 rounded-2xl border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-white border-[#1E3A5F] shadow-sm ring-1 ring-[#1E3A5F]/20'
-                      : 'bg-white/70 border-stone-200 hover:bg-white hover:border-stone-300'
+                      ? 'bg-[#0F1E36] text-white border-[#C59B27] shadow-md'
+                      : 'bg-white border-slate-200 hover:border-[#C59B27]/70 hover:shadow-xs'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#1E3A5F] bg-[#1E3A5F]/8 px-2.5 py-0.5 rounded-md">
+                    <span
+                      className={`font-semibold px-2.5 py-0.5 rounded-md ${
+                        isSelected
+                          ? 'bg-[#C59B27] text-[#0F1E36]'
+                          : 'bg-[#FBF6E8] text-[#8C6D1F] border border-[#E5C76B]/50'
+                      }`}
+                    >
                       {idea.category}
                     </span>
-                    <span className="text-stone-400">{idea.status}</span>
+                    <span className={isSelected ? 'text-[#E5C76B]' : 'text-slate-400'}>
+                      {idea.status}
+                    </span>
                   </div>
-                  <h3 className="font-serif-editorial font-bold text-stone-900 mt-2.5 leading-snug">
+                  <h3
+                    className={`font-serif-editorial font-bold mt-2.5 leading-snug ${
+                      isSelected ? 'text-white' : 'text-[#0F1E36]'
+                    }`}
+                  >
                     {idea.title}
                   </h3>
-                  <p className="text-xs text-stone-400 mt-2">
+                  <p
+                    className={`text-xs mt-2 ${
+                      isSelected ? 'text-slate-300' : 'text-slate-400'
+                    }`}
+                  >
                     최근 수정: {idea.updatedAt}
                   </p>
                 </button>
@@ -176,11 +193,11 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
         </div>
 
         {/* Right Detail / Editor */}
-        <div className="lg:col-span-7 bg-white border border-stone-200 rounded-2xl p-6 sm:p-8 shadow-2xs min-h-[420px]">
+        <div className="lg:col-span-7 bg-white border border-slate-200 border-t-2 border-t-[#C59B27] rounded-2xl p-6 sm:p-8 shadow-2xs min-h-[420px]">
           {isEditing ? (
             <form onSubmit={handleSave} className="space-y-4">
-              <div className="flex items-center justify-between pb-3 border-b border-stone-100">
-                <h3 className="font-serif-editorial text-lg font-bold text-stone-900">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 className="font-serif-editorial text-lg font-bold text-[#0F1E36]">
                   {isCreating ? '새 아이디어 / 초고 작성' : '아이디어 / 초고 수정'}
                 </h3>
                 <button
@@ -189,7 +206,7 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                     setIsEditing(false);
                     setIsCreating(false);
                   }}
-                  className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 cursor-pointer"
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -197,13 +214,13 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600 mb-1">
+                  <label className="block text-xs font-semibold text-[#0F1E36] mb-1">
                     분류
                   </label>
                   <select
                     value={draft.category}
                     onChange={(e) => setDraft({ ...draft, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#1E3A5F]"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#0F1E36]"
                   >
                     {CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -214,13 +231,13 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600 mb-1">
+                  <label className="block text-xs font-semibold text-[#0F1E36] mb-1">
                     진행 상태
                   </label>
                   <select
                     value={draft.status}
                     onChange={(e) => setDraft({ ...draft, status: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-stone-300 text-sm bg-white focus:outline-none focus:border-[#1E3A5F]"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:border-[#0F1E36]"
                   >
                     {STATUSES.map((s) => (
                       <option key={s} value={s}>
@@ -232,7 +249,7 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                <label className="block text-xs font-semibold text-[#0F1E36] mb-1">
                   제목 *
                 </label>
                 <input
@@ -241,12 +258,12 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                   placeholder="아이디어 또는 글의 제목을 입력하세요"
-                  className="w-full px-3.5 py-2 rounded-lg border border-stone-300 text-sm focus:outline-none focus:border-[#1E3A5F]"
+                  className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-[#0F1E36]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600 mb-1">
+                <label className="block text-xs font-semibold text-[#0F1E36] mb-1">
                   본문 메모 / 초고
                 </label>
                 <textarea
@@ -254,7 +271,7 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                   value={draft.content}
                   onChange={(e) => setDraft({ ...draft, content: e.target.value })}
                   placeholder="핵심 논지, 강의 구성안, 인용할 문헌 등을 자유롭게 작성하세요..."
-                  className="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 text-sm leading-relaxed focus:outline-none focus:border-[#1E3A5F]"
+                  className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm leading-relaxed focus:outline-none focus:border-[#0F1E36]"
                 />
               </div>
 
@@ -265,30 +282,30 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                     setIsEditing(false);
                     setIsCreating(false);
                   }}
-                  className="px-4 py-2 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100 cursor-pointer"
+                  className="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
                   취소
                 </button>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium bg-[#1E3A5F] text-white hover:bg-[#162C49] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-[#0F1E36] text-[#F4E7BC] border border-[#C59B27] hover:bg-[#192F52] cursor-pointer"
                 >
-                  <Save className="w-4 h-4" />
+                  <Save className="w-4 h-4 text-[#E5C76B]" />
                   <span>저장하기</span>
                 </button>
               </div>
             </form>
           ) : selectedIdea ? (
             <div>
-              <div className="flex items-start justify-between gap-4 pb-4 border-b border-stone-100">
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-semibold text-[#1E3A5F] bg-[#1E3A5F]/8 px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-semibold text-[#8C6D1F] bg-[#FBF6E8] border border-[#E5C76B]/60 px-2.5 py-1 rounded-md">
                     {selectedIdea.category}
                   </span>
-                  <span className="text-xs font-medium text-stone-500 bg-stone-100 px-2.5 py-1 rounded-md">
+                  <span className="text-xs font-medium text-[#0F1E36] bg-[#0F1E36]/8 px-2.5 py-1 rounded-md">
                     {selectedIdea.status}
                   </span>
-                  <span className="text-xs text-stone-400">
+                  <span className="text-xs text-slate-400">
                     · {selectedIdea.updatedAt}
                   </span>
                 </div>
@@ -298,7 +315,7 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                     <button
                       type="button"
                       onClick={startEdit}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 hover:text-[#1E3A5F] hover:bg-stone-100 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-[#0F1E36] hover:bg-slate-100 cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>편집</span>
@@ -306,7 +323,7 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                     <button
                       type="button"
                       onClick={() => handleDelete(selectedIdea.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>삭제</span>
@@ -315,16 +332,16 @@ export default function IdeasTab({ ideas, isAdmin, onAdd, onUpdate, onDelete }) 
                 )}
               </div>
 
-              <h3 className="font-serif-editorial text-2xl font-bold text-stone-900 mt-5 leading-snug">
+              <h3 className="font-serif-editorial text-2xl font-bold text-[#0F1E36] mt-5 leading-snug">
                 {selectedIdea.title}
               </h3>
 
-              <div className="mt-6 text-sm sm:text-[15px] text-stone-700 leading-relaxed whitespace-pre-wrap">
+              <div className="mt-6 text-sm sm:text-[15px] text-slate-700 leading-relaxed whitespace-pre-wrap">
                 {selectedIdea.content || '작성된 본문 내용이 없습니다.'}
               </div>
             </div>
           ) : (
-            <div className="h-full flex flex-col items-center justify-center text-stone-400 py-16">
+            <div className="h-full flex flex-col items-center justify-center text-slate-400 py-16">
               <FileText className="w-10 h-10 mb-3 opacity-40" />
               <p className="text-sm">왼쪽 목록에서 아이디어 카드를 선택해 주세요.</p>
             </div>

@@ -9,15 +9,15 @@ export default function Header({
   ideaCount,
 }) {
   return (
-    <header className="border-b border-stone-200 bg-white/80 backdrop-blur-sm sticky top-0 z-30">
+    <header className="bg-[#0F1E36] text-white border-b-2 border-[#C59B27] sticky top-0 z-30 shadow-md">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Masthead */}
-        <div className="py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-stone-100">
+        <div className="py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-white/10">
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-stone-400">
+            <p className="text-[11px] font-semibold tracking-[0.22em] uppercase text-[#E5C76B]">
               Educational Research Archive &amp; Idea Note
             </p>
-            <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
+            <h1 className="font-serif-editorial text-2xl sm:text-3xl font-bold text-white mt-1 tracking-tight">
               교육학 연구 아카이브 &amp; 아이디어 노트
             </h1>
           </div>
@@ -27,8 +27,8 @@ export default function Header({
             onClick={onToggleAdmin}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all cursor-pointer self-start sm:self-auto ${
               isAdmin
-                ? 'bg-[#1E3A5F] text-white shadow-sm hover:bg-[#162C49]'
-                : 'bg-stone-100 text-stone-700 hover:bg-stone-200 border border-stone-200'
+                ? 'bg-[#C59B27] text-[#0F1E36] font-semibold shadow-sm hover:bg-[#D4AF37]'
+                : 'bg-white/10 text-[#F4E7BC] hover:bg-white/15 border border-[#C59B27]/50'
             }`}
           >
             {isAdmin ? (
@@ -46,14 +46,14 @@ export default function Header({
         </div>
 
         {/* Navigation Tabs */}
-        <nav className="flex items-center gap-6 -mb-px" aria-label="Tabs">
+        <nav className="flex items-center gap-6 -mb-0.5" aria-label="Tabs">
           <button
             type="button"
             onClick={() => onTabChange('archive')}
             className={`inline-flex items-center gap-2 py-3.5 border-b-2 text-sm font-medium transition-colors cursor-pointer ${
               activeTab === 'archive'
-                ? 'border-[#1E3A5F] text-[#1E3A5F]'
-                : 'border-transparent text-stone-500 hover:text-stone-800 hover:border-stone-300'
+                ? 'border-[#E5C76B] text-[#E5C76B]'
+                : 'border-transparent text-slate-300 hover:text-white hover:border-white/30'
             }`}
           >
             <BookOpen className="w-4 h-4" />
@@ -61,8 +61,8 @@ export default function Header({
             <span
               className={`ml-1 px-2 py-0.5 text-xs rounded-full ${
                 activeTab === 'archive'
-                  ? 'bg-[#1E3A5F]/10 text-[#1E3A5F]'
-                  : 'bg-stone-100 text-stone-500'
+                  ? 'bg-[#C59B27]/25 text-[#F4E7BC]'
+                  : 'bg-white/10 text-slate-300'
               }`}
             >
               {archiveCount}
@@ -74,8 +74,8 @@ export default function Header({
             onClick={() => onTabChange('ideas')}
             className={`inline-flex items-center gap-2 py-3.5 border-b-2 text-sm font-medium transition-colors cursor-pointer ${
               activeTab === 'ideas'
-                ? 'border-[#1E3A5F] text-[#1E3A5F]'
-                : 'border-transparent text-stone-500 hover:text-stone-800 hover:border-stone-300'
+                ? 'border-[#E5C76B] text-[#E5C76B]'
+                : 'border-transparent text-slate-300 hover:text-white hover:border-white/30'
             }`}
           >
             <Lightbulb className="w-4 h-4" />
@@ -83,8 +83,8 @@ export default function Header({
             <span
               className={`ml-1 px-2 py-0.5 text-xs rounded-full ${
                 activeTab === 'ideas'
-                  ? 'bg-[#1E3A5F]/10 text-[#1E3A5F]'
-                  : 'bg-stone-100 text-stone-500'
+                  ? 'bg-[#C59B27]/25 text-[#F4E7BC]'
+                  : 'bg-white/10 text-slate-300'
               }`}
             >
               {ideaCount}

@@ -57,10 +57,10 @@ export default function App() {
       />
 
       {isAdmin && (
-        <div className="bg-amber-50 border-b border-amber-200/80">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs text-amber-900 flex items-center justify-between">
+        <div className="bg-[#FBF6E8] border-b border-[#E5C76B]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 text-xs text-[#0F1E36] flex items-center justify-between">
             <span>
-              <strong>데모 관리자 모드</strong>가 활성화되었습니다. 추가·수정한 내용은 현재 브라우저(localStorage)에 저장됩니다.
+              <strong className="text-[#8C6D1F]">데모 관리자 모드</strong>가 활성화되었습니다. 추가·수정한 내용은 현재 브라우저(localStorage)에 저장됩니다.
             </span>
           </div>
         </div>
@@ -98,9 +98,11 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-stone-200 bg-white/60 py-6 mt-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-400">
-          <span>교육학 연구 아카이브 &amp; 아이디어 노트 · Editorial Demo</span>
+      <footer className="border-t border-[#C59B27]/40 bg-[#0F1E36] text-slate-300 py-6 mt-12">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+          <span className="text-[#E5C76B] font-medium">
+            교육학 연구 아카이브 &amp; 아이디어 노트 · Navy &amp; Gold Edition
+          </span>
           <span>Powered by Vite + React + Tailwind CSS</span>
         </div>
       </footer>
