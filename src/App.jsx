@@ -221,6 +221,7 @@ export default function App() {
         ) : (
           <IdeasTab
             ideas={ideas}
+            archives={archives}
             loading={ideasLoading}
             isAdmin={isAdmin}
             onAdd={handleAddIdea}

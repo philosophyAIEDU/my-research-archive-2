@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   FileText,
+  KeyRound,
   Pencil,
   Plus,
   Save,
@@ -8,12 +9,20 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import AiDraftPanel from './AiDraftPanel';
+import GeminiApiKeyModal from './GeminiApiKeyModal';
+import {
+  getSavedGeminiKey,
+  removeGeminiKey,
+  saveGeminiKey,
+} from '../services/gemini';
 
 const CATEGORIES = ['칼럼', '강의안', '연구 에세이', '연구 노트'];
 const STATUSES = ['아이디어', '초고 작성 중', '검토 완료'];
 
 export default function IdeasTab({
   ideas,
+  archives,
   loading,
   isAdmin,
   onAdd,
@@ -23,6 +32,10 @@ export default function IdeasTab({
   const [selectedId, setSelectedId] = useState(ideas[0]?.id || null);
   const [isEditing, setIsEditing] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
+  const [showAiPanel, setShowAiPanel] = useState(false);
+  const [keyModalOpen, setKeyModalOpen] = useState(false);
+  const [geminiKey, setGeminiKey] = useState(() => getSavedGeminiKey());
+
   const [draft, setDraft] = useState({
     title: '',
     category: '칼럼',
@@ -30,6 +43,7 @@ export default function IdeasTab({
     content: '',
   });
 
+  const hasApiKey = Boolean(geminiKey && geminiKey.trim());
   const selectedIdea = ideas.find((i) => i.id === selectedId) || ideas[0] || null;
 
   useEffect(() => {
@@ -38,7 +52,18 @@ export default function IdeasTab({
     }
   }, [ideas, selectedId]);
 
+  const handleSaveApiKey = (newKey) => {
+    saveGeminiKey(newKey);
+    setGeminiKey(newKey);
+  };
+
+  const handleRemoveApiKey = () => {
+    removeGeminiKey();
+    setGeminiKey('');
+  };
+
   const startCreate = () => {
+    setShowAiPanel(false);
     setIsCreating(true);
     setIsEditing(true);
     setDraft({
@@ -89,6 +114,11 @@ export default function IdeasTab({
     setIsCreating(false);
   };
 
+  const handleSaveFromAi = async (aiIdea) => {
+    const createdId = await onAdd(aiIdea);
+    if (createdId) setSelectedId(createdId);
+  };
+
   const handleDelete = async (id) => {
     await onDelete(id);
     setIsEditing(false);
@@ -113,18 +143,35 @@ export default function IdeasTab({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
-          <button
-            type="button"
-            disabled
-            title="4교시에서 AI API 연동 후 활성화됩니다"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FBF6E8] text-[#8C6D1F]/70 border border-[#E5C76B]/60 text-sm font-medium cursor-not-allowed"
-          >
-            <Sparkles className="w-4 h-4 text-[#C59B27]" />
-            <span>✨ AI 초고 생성 (4교시 오픈 예정)</span>
-          </button>
+        {isAdmin && (
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setKeyModalOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white text-[#0F1E36] border border-slate-300 hover:border-[#C59B27] text-xs sm:text-sm font-medium transition-colors shadow-2xs cursor-pointer"
+            >
+              <KeyRound className="w-4 h-4 text-[#C59B27]" />
+              <span>🔑 Gemini API 키 설정</span>
+              <span
+                className={`ml-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                  hasApiKey
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-amber-50 text-amber-700'
+                }`}
+              >
+                {hasApiKey ? '✅ API 키 연결됨' : '⚠️ API 키 미등록'}
+              </span>
+            </button>
 
-          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => setShowAiPanel((prev) => !prev)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#C59B27] text-[#0F1E36] text-sm font-bold hover:bg-[#D4AF37] transition-colors shadow-sm cursor-pointer"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>✨ AI로 새 초고/아이디어 만들기</span>
+            </button>
+
             <button
               type="button"
               onClick={startCreate}
@@ -133,9 +180,19 @@ export default function IdeasTab({
               <Plus className="w-4 h-4 text-[#E5C76B]" />
               <span>새 아이디어 작성</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </div>
+
+      {/* Admin-only AI Generator Panel */}
+      {isAdmin && showAiPanel && (
+        <AiDraftPanel
+          archives={archives}
+          apiKey={geminiKey}
+          onSaveToIdeas={handleSaveFromAi}
+          onClose={() => setShowAiPanel(false)}
+        />
+      )}
 
       {/* Master-Detail Editorial Layout */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -357,6 +414,17 @@ export default function IdeasTab({
           )}
         </div>
       </div>
+
+      {isAdmin && (
+        <GeminiApiKeyModal
+          isOpen={keyModalOpen}
+          hasKey={hasApiKey}
+          savedKey={geminiKey}
+          onSave={handleSaveApiKey}
+          onRemove={handleRemoveApiKey}
+          onClose={() => setKeyModalOpen(false)}
+        />
+      )}
     </section>
   );
 }
