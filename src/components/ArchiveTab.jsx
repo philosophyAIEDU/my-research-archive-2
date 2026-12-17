@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   Database,
   ExternalLink,
+  Lock,
   Pencil,
   Plus,
   Search,
@@ -14,6 +15,7 @@ export default function ArchiveTab({
   archives,
   loading,
   isAdmin,
+  canViewPrivate,
   onAdd,
   onUpdate,
   onDelete,
@@ -25,15 +27,23 @@ export default function ArchiveTab({
   const [editingItem, setEditingItem] = useState(null);
   const [seeding, setSeeding] = useState(false);
 
+  const visibleArchives = useMemo(() => {
+    return archives.filter(
+      (item) => canViewPrivate || (item.visibility || 'public') === 'public'
+    );
+  }, [archives, canViewPrivate]);
+
   const allTags = useMemo(() => {
     const tagSet = new Set();
-    archives.forEach((item) => (item.tags || []).forEach((t) => tagSet.add(t)));
+    visibleArchives.forEach((item) =>
+      (item.tags || []).forEach((t) => tagSet.add(t))
+    );
     return ['전체', ...Array.from(tagSet)];
-  }, [archives]);
+  }, [visibleArchives]);
 
   const filteredArchives = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return archives.filter((item) => {
+    return visibleArchives.filter((item) => {
       const tags = item.tags || [];
       const matchesTag = selectedTag === '전체' || tags.includes(selectedTag);
       const matchesQuery =
@@ -44,7 +54,7 @@ export default function ArchiveTab({
         tags.some((t) => t.toLowerCase().includes(q));
       return matchesTag && matchesQuery;
     });
-  }, [archives, searchQuery, selectedTag]);
+  }, [visibleArchives, searchQuery, selectedTag]);
 
   const handleOpenCreate = () => {
     setEditingItem(null);
@@ -177,9 +187,17 @@ export default function ArchiveTab({
             >
               <div>
                 <div className="flex items-start justify-between gap-3">
-                  <span className="text-xs font-semibold text-[#8C6D1F] bg-[#FBF6E8] border border-[#E5C76B]/60 px-2.5 py-1 rounded-md">
-                    {item.meta}
-                  </span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-xs font-semibold text-[#8C6D1F] bg-[#FBF6E8] border border-[#E5C76B]/60 px-2.5 py-1 rounded-md">
+                      {item.meta}
+                    </span>
+                    {item.visibility === 'private' && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F1E36] bg-slate-100 border border-slate-300 px-2 py-1 rounded-md">
+                        <Lock className="w-3 h-3 text-[#C59B27]" />
+                        <span>비공개</span>
+                      </span>
+                    )}
+                  </div>
 
                   {isAdmin && (
                     <div className="flex items-center gap-1">

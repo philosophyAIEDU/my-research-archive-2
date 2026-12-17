@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Globe, Lock, X } from 'lucide-react';
 
 const EMPTY_FORM = {
   title: '',
@@ -7,6 +7,7 @@ const EMPTY_FORM = {
   summary: '',
   tagsInput: '',
   url: '',
+  visibility: 'public',
 };
 
 export default function ArchiveModal({ isOpen, initialItem, onClose, onSave }) {
@@ -20,6 +21,7 @@ export default function ArchiveModal({ isOpen, initialItem, onClose, onSave }) {
         summary: initialItem.summary || '',
         tagsInput: (initialItem.tags || []).join(', '),
         url: initialItem.url || '',
+        visibility: initialItem.visibility || 'public',
       });
     } else {
       setForm(EMPTY_FORM);
@@ -44,6 +46,7 @@ export default function ArchiveModal({ isOpen, initialItem, onClose, onSave }) {
       summary: form.summary.trim(),
       tags: tags.length > 0 ? tags : ['교육학'],
       url: form.url.trim(),
+      visibility: form.visibility,
     });
   };
 
@@ -64,6 +67,38 @@ export default function ArchiveModal({ isOpen, initialItem, onClose, onSave }) {
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-[#0F1E36] mb-1.5">
+              공개 범위 설정
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, visibility: 'public' })}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer ${
+                  form.visibility === 'public'
+                    ? 'bg-[#0F1E36] text-[#F4E7BC] border-[#C59B27]'
+                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>전체 공개 (방문자 열람)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, visibility: 'private' })}
+                className={`flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer ${
+                  form.visibility === 'private'
+                    ? 'bg-[#0F1E36] text-[#F4E7BC] border-[#C59B27]'
+                    : 'bg-slate-50 text-slate-600 border-slate-200'
+                }`}
+              >
+                <Lock className="w-3.5 h-3.5" />
+                <span>연구실 비공개 (멤버 전용)</span>
+              </button>
+            </div>
+          </div>
+
           <div>
             <label className="block text-xs font-semibold text-[#0F1E36] mb-1.5">
               논문 / 자료 제목 *
